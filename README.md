@@ -1,18 +1,41 @@
-FJG-01: The Chronos Engine
+# FJG-01: The Chronos Engine - Documentation
 
-The FJG-01 Chronos Engine is an advanced, automated high-frequency trading bot engineered for Binance Futures. It is designed to act as an autonomous trader that adapts to market conditions using a multi-layered decision matrix.
+## How It Works
+The **FJG-01 Chronos Engine** is an automated high-frequency trading bot designed for Binance Futures.
 
-Core Capabilities:
-Dual Operating Modes:
-🏹 Hunter Mode: When capital is available, it aggressively scans the market in batches using asynchronous processing to identify high-probability setups.
-🛡️ Overwatch Mode: When fully invested, it shifts focus to monitoring active positions, ready to execute precision exits if the statistical probability of a trade degrades or signals reverse.
-The Brain: Stark Engine Logic
-The bot doesn't just look at one indicator; it fuses multiple data streams:
+### Core Architecture
+1.  **Omniscience Layer (`core/omniscience.py`)**: 
+    - Connects to Binance via **WebSockets** (using `ccxt`).
+    - Streams live price candles (Open, High, Low, Close) in real-time.
+2.  **STARK Module (`modules/stark_logic.py`)**:
+    - **Trend**: Uses a **Hull Moving Average (HMA)** "River" to determine the dominant flow (Bullish/Bearish).
+    - **Momentum**: Uses an **RSI Divergence** detector (detecting when price makes a new low but momentum makes a new high).
+    - **Trigger**: If `Divergence == True` AND `Trend == Aligned` AND `Price != Overextended`, it generates a generic **Buy/Sell Signal**.
+3.  **Execution Loop (`main.py`)**:
+    - Runs infinitely (`while True`).
+    - Checks for a new signal every cycle.
+    - (Currently configured to print signals; execution logic module to be linked for auto-orders).
 
-Trend & Momentum: Combines Hull Moving Averages (HMA) with RSI Divergence to find the "River" of the market.
-Statistical AI: Uses Bayesian Probability models to assign a confidence score (0-100%) to every trade.
-Market Regime Detection: Identifies if the market is trending, ranging, or chaotic.
-Safety Systems:
-Risk Guardian: A dedicated module that calculates dynamic position sizes, Stop Losses, and Take Profits based on real-time volatility (ATR). It creates a "Variance Shield" to prevent trading during unsafe volatility spikes.
-Shadow Realm: An internal paper-trading simulator that tests aggressive strategies on live data without risking real money, allowing the bot to "learn" from weaker signals.
-It is currently set up as a local Python application that connects via the Omniscience Data Layer (WebSockets) for real-time decision making.
+---
+
+## ⚠️ Critical Deployment Warning
+
+### "Will it fail if my internet/laptop disconnects?"
+**YES.**
+
+The bot is a standard computer program running **locally** on your machine.
+*   **If you close the laptop**: The bot stops.
+*   **If your WiFi drops**: The bot disconnects from Binance.
+*   **If your computer sleeps**: The bot pauses.
+
+### Risks of Local Execution
+1.  **Orphaned Trades**: If the bot buys, then your internet cuts out, it **cannot** send a Sell order to close the trade. You could lose the entire position.
+2.  **Missed Signals**: It stops scanning while offline.
+
+### The Solution: VPS (Virtual Private Server)
+To run a trading bot professionally (24/7/365), you **must** host it on a cloud server.
+*   **Examples**: AWS (Amazon), Google Cloud, DigitalOcean, Vultr.
+*   **Cost**: ~$5-10/month.
+*   **Benefit**: These servers never sleep and have redundant internet connections.
+
+**Recommendation**: Do not trade with significant real money on a local laptop over WiFi.
